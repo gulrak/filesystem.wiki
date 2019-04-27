@@ -11,6 +11,19 @@ due to unexpected exception with messages:
 **GCC 8.2.0:** I had observed this on gcc from brew on macOS. The compiler doesn't recognize the valid Unicode
 codepoint U+1D11E.
 
+
+## 30.10.15.2 canonical [fs.op.canonical]
+
+```cpp
+  CHECK_THROWS_AS( fs::canonical(""), fs::filesystem_error )
+because no exception was thrown where one was expected:
+```
+
+**GCC 8/9:** This seems to be a violation of the standard, as 30.10.15.2 (4) specifies *"`!exists(p)` is an error."* and
+the compiler reports `false` for `exists("")`. My guess is, it first calls `absolute(p)` and after that, `p`
+is not empty and `exists(absolute(""))` is normally `true` as it is the current directory path.
+
+
 ## 30.10.15.3 copy [fs.op.copy]
 
 ```cpp
@@ -19,7 +32,7 @@ due to unexpected exception with message:
   filesystem error: in copy: Is a directory [dir1] [dir3]
 ```
 
-**Clang++ 7, GCC 8:** The compilers complain about a copy call with `fs::copy_options::recursive` combined
+**Clang 7, GCC 8/9:** The compilers complain about a copy call with `fs::copy_options::recursive` combined
 with `fs::copy_options::create_symlinks` or `fs::copy_options::create_hard_links` if the
 source is a directory. There is nothing in the standard that forbids this combination
 and it is the only way to deep-copy a tree while only create links for the files.
