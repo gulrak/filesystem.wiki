@@ -4,4 +4,4 @@ There ist no full documentation to ghc::filesystems as it strives to implement t
 
 Some additional topics:
 
-* [Behavioural Differences to std::filesystem as observed through the unit test.](Differences to Standard Filesystem Implementations)
+* [Behavioural Differences to std::filesystem as observed through the unit test.](Differences-to-Standard-Filesystem-Implementations)
