@@ -19,7 +19,7 @@ codepoint U+1D11E.
 because no exception was thrown where one was expected:
 ```
 
-**GCC 8/9, Clang 7:** This seems to be a violation of the standard, as 30.10.15.2 (4) specifies *"`!exists(p)`
+**Clang 7, GCC 8/9, MSVC++ 14.16:** This seems to be a violation of the standard, as 30.10.15.2 (4) specifies *"`!exists(p)`
 is an error."* and the compiler reports `false` for `exists("")`. My guess is, it first calls `absolute(p)`
 and after that, `p` is not empty and `exists(absolute(""))` is normally `true` as it is the current directory path.
 
@@ -32,7 +32,7 @@ due to unexpected exception with message:
   filesystem error: in copy: Is a directory [dir1] [dir3]
 ```
 
-**Clang 7, GCC 8/9:** The compilers complain about a copy call with `fs::copy_options::recursive` combined
+**Clang 7, GCC 8/9, MSVC++ 14.16:** The compilers complain about a copy call with `fs::copy_options::recursive` combined
 with `fs::copy_options::create_symlinks` or `fs::copy_options::create_hard_links` if the
 source is a directory. There is nothing in the standard that forbids this combination
 and it is the only way to deep-copy a tree while only create links for the files.
@@ -73,4 +73,4 @@ with message:
 
 **GCC 8/9:** With [LWG #2937](http://www.open-std.org/jtc1/sc22/wg21/docs/lwg-defects.html#2937) was specified,
 that it is an error if either of the given path objects doesn't resolve to an existing file and `ghc::filesystem`
-follows this rule (but there is a define at the top, where this can be disabled).
+follows this rule (but there is a define at the top, where this can be disabled). Clang 7 follows 2937
