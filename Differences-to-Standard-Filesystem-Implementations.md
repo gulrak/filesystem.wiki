@@ -20,7 +20,7 @@ because no exception was thrown where one was expected:
 ```
 
 **Clang 7, GCC 8/9, MSVC++ 14.16:** This seems to be a violation of the standard, as 30.10.15.2 (4) specifies *"`!exists(p)`
-is an error."* and the compiler reports `false` for `exists("")`. My guess is, it first calls `absolute(p)`
+is an error."* and the compiler reports `false` for `exists("")`. My guess is, they first call `absolute(p)`
 and after that, `p` is not empty and `exists(absolute(""))` is normally `true` as it is the current directory path.
 
 
