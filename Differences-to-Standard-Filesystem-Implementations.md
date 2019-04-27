@@ -45,3 +45,32 @@ a single link. I'm not sure, if that was the intention of the original writing.
 As there is another issue related to copy, with a different take on the description,
 I keep my version the way I read the description, as it is not contradicting the standard and useful. I might need
 to change that, if the final solution the LWG comes up with will lead to a definitive wording in the standard.
+
+
+## 30.10.15.12 equivalent [fs.op.equivalent]
+
+```cpp
+  CHECK_THROWS_AS( fs::equivalent("foo", "foo3"), fs::filesystem_error )
+because no exception was thrown where one was expected:
+  This test expects LWG #2937 result conformance.
+
+  CHECK( ec )
+with expansion:
+  system:0
+with message:
+  This test expects LWG #2937 result conformance.
+
+  CHECK_THROWS_AS( fs::equivalent("foo3", "foo"), fs::filesystem_error )
+because no exception was thrown where one was expected:
+  This test expects LWG #2937 result conformance.
+
+  CHECK( ec )
+with expansion:
+  system:0
+with message:
+  This test expects LWG #2937 result conformance.
+```
+
+**GCC 8/9:** With [LWG #2937](http://www.open-std.org/jtc1/sc22/wg21/docs/lwg-defects.html#2937) was specified,
+that it is an error if either of the given path objects doesn't resolve to an existing file and `ghc::filesystem`
+follows this rule (but there is a define at the top, where this can be disabled).
