@@ -8,7 +8,7 @@ This page tries to collect test cases from the unit tests that currently fail wh
 due to unexpected exception with messages:
   filesystem error: Cannot convert character sequence: Illegal byte sequence
 ```
-**GCC 8.2.0:** I had observed this on gcc from brew on macOS. The compiler doesn't recognize the valid Unicode
+**GCC 8:** I had observed this on gcc from brew on macOS. The compiler doesn't recognize the valid Unicode
 codepoint U+1D11E.
 
 
