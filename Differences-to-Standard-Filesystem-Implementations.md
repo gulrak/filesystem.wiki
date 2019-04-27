@@ -8,7 +8,7 @@ This page tries to collect test cases from the unit tests that currently fail wh
 due to unexpected exception with messages:
   filesystem error: Cannot convert character sequence: Illegal byte sequence
 ```
-*GCC 8.2.0*: I had observed this on gcc from brew on macOS. The compiler doesn't recognize the valid Unicode
+**GCC 8.2.0:** I had observed this on gcc from brew on macOS. The compiler doesn't recognize the valid Unicode
 codepoint U+1D11E.
 
 ## 30.10.15.3 copy [fs.op.copy]
@@ -19,7 +19,7 @@ due to unexpected exception with message:
   filesystem error: in copy: Is a directory [dir1] [dir3]
 ```
 
-Clang++7 and G++-8 complain about a copy call with `fs::copy_options::recursive` combined
+**Clang++ 7, GCC 8:** The compilers complain about a copy call with `fs::copy_options::recursive` combined
 with `fs::copy_options::create_symlinks` or `fs::copy_options::create_hard_links` if the
 source is a directory. There is nothing in the standard that forbids this combination
 and it is the only way to deep-copy a tree while only create links for the files.
