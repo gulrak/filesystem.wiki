@@ -19,9 +19,9 @@ codepoint U+1D11E.
 because no exception was thrown where one was expected:
 ```
 
-**GCC 8/9:** This seems to be a violation of the standard, as 30.10.15.2 (4) specifies *"`!exists(p)` is an error."* and
-the compiler reports `false` for `exists("")`. My guess is, it first calls `absolute(p)` and after that, `p`
-is not empty and `exists(absolute(""))` is normally `true` as it is the current directory path.
+**GCC 8/9, Clang 7:** This seems to be a violation of the standard, as 30.10.15.2 (4) specifies *"`!exists(p)`
+is an error."* and the compiler reports `false` for `exists("")`. My guess is, it first calls `absolute(p)`
+and after that, `p` is not empty and `exists(absolute(""))` is normally `true` as it is the current directory path.
 
 
 ## 30.10.15.3 copy [fs.op.copy]
