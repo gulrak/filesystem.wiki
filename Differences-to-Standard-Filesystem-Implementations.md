@@ -1,4 +1,4 @@
-# Differences in Between Actual std::filesystem Implementations and ghc::filesystem
+# Differences Between Actual std::filesystem Implementations and ghc::filesystem
 This page tries to collect test cases from the unit tests that currently fail when run against an existing C++17 std::filesystem implementation of more current enough compilers.
 
 ## 30.10.8.4.6 path native format observers [fs.path.native.obs]
