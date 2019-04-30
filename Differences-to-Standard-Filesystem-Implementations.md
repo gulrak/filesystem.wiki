@@ -8,9 +8,31 @@ This page tries to collect test cases from the unit tests that currently fail wh
 due to unexpected exception with messages:
   filesystem error: Cannot convert character sequence: Illegal byte sequence
 ```
-**GCC 8/9:** I had observed this on gcc from brew on macOS. The compiler doesn't recognize the valid Unicode
-codepoint U+1D11E.
+**GCC 8.1, 8.2, 8.3:** I had observed this with GCC 8.1/8.2 on Ubuntu 18.04 and macOS, and GCC 8.3.0 on Wandbox. The compiler doesn't recognize the valid Unicode codepoint U+1D11E.
 
+## 30.10.8.6.1 path inserter and extractor [fs.path.io]
+
+For an `std::ostringstream` filled by:
+
+```cpp
+std::ostringstream os;
+os << fs::path("/root/foo bar");
+```
+
+and this failure:
+
+```cpp
+  CHECK( os.str() == "\"\\\\root\\\\foo bar\"" )
+with expansion:
+  ""/root/foo bar"" == ""\\root\\foo bar""
+
+  CHECK( os.str() == "\"\\\\root\\\\foo\\\"bar\"" )
+with expansion:
+  ""/root/foo\"bar"" == ""\\root\\foo\"bar""
+```
+
+
+**MSVC++ 14.16:** The standard describes the effect of the path inserter as: *"Equivalent to: os << quoted(p.string<charT, traits>());"* and `fs::path::string` is one of the native format observers that MSVC returns a backslashed path for. Still the stream inserter outputs the generic format (that Windows API will accept) and this seems inconsistent.
 
 ## 30.10.15.2 canonical [fs.op.canonical]
 
@@ -19,9 +41,11 @@ codepoint U+1D11E.
 because no exception was thrown where one was expected:
 ```
 
-**Clang 7, GCC 8/9, MSVC++ 14.16:** This seems to be a violation of the standard, as 30.10.15.2 (4) specifies *"`!exists(p)`
-is an error."* and the compiler reports `false` for `exists("")`. My guess is, they first call `absolute(p)`
-and after that, `p` is not empty and `exists(absolute(""))` is normally `true` as it is the current directory path.
+**Clang 7, GCC <8.3, MSVC++ 14.16:** This seems to be a violation of the standard, as 30.10.15.2 (4) specifies
+*"`!exists(p)` is an error."* and the compiler reports `false` for `exists("")`.
+My guess is, they first call `absolute(p)` and after that, `p` is not empty and `exists(absolute(""))` is normally `true` as it is the current directory path.
+
+With GCC 8.3.0, the GCC implementation also treats this as an error.
 
 
 ## 30.10.15.3 copy [fs.op.copy]
@@ -32,7 +56,7 @@ due to unexpected exception with message:
   filesystem error: in copy: Is a directory [dir1] [dir3]
 ```
 
-**Clang 7, GCC 8/9, MSVC++ 14.16:** The compilers complain about a copy call with `fs::copy_options::recursive` combined
+**Clang 7, GCC 8, MSVC++ 14.16:** The compilers complain about a copy call with `fs::copy_options::recursive` combined
 with `fs::copy_options::create_symlinks` or `fs::copy_options::create_hard_links` if the
 source is a directory. There is nothing in the standard that forbids this combination
 and it is the only way to deep-copy a tree while only create links for the files.
@@ -46,6 +70,7 @@ As there is another issue related to copy, with a different take on the descript
 I keep my version the way I read the description, as it is not contradicting the standard and useful. I might need
 to change that, if the final solution the LWG comes up with will lead to a definitive wording in the standard.
 
+*Note:* As the current draft leading to C++20 explicitly defines this as an error, I guess, I will adapt to this behaviour, even if I think it is a strange reduced usability of the `create_symlink` option.
 
 ## 30.10.15.12 equivalent [fs.op.equivalent]
 
@@ -71,6 +96,6 @@ with message:
   This test expects LWG #2937 result conformance.
 ```
 
-**GCC 8/9:** With [LWG #2937](http://www.open-std.org/jtc1/sc22/wg21/docs/lwg-defects.html#2937) was specified,
+**GCC 8:** With [LWG #2937](http://www.open-std.org/jtc1/sc22/wg21/docs/lwg-defects.html#2937) was specified,
 that it is an error if either of the given path objects doesn't resolve to an existing file and `ghc::filesystem`
 follows this rule (but there is a define at the top, where this can be disabled). Clang 7 follows 2937
