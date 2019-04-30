@@ -8,7 +8,7 @@ This page tries to collect test cases from the unit tests that currently fail wh
 due to unexpected exception with messages:
   filesystem error: Cannot convert character sequence: Illegal byte sequence
 ```
-**GCC 8.1, 8.2, 8.3:** I had observed this with GCC 8.1/8.2 on Ubuntu 18.04 and macOS, and GCC 8.3.0 on Wandbox. The compiler doesn't recognize the valid Unicode codepoint U+1D11E.
+**GCC 8.1, 8.2, 8.3:** I had observed this with GCC 8.1/8.2 on Ubuntu 18.04 and macOS, and GCC 8.3.0 on Wandbox. The compiler doesn't recognize the valid Unicode codepoint U+1D11E. (see [GCC issue 90281](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=90281))
 
 ## 30.10.8.6.1 path inserter and extractor [fs.path.io]
 
