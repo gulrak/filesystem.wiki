@@ -1,7 +1,13 @@
 # Differences Between Actual std::filesystem Implementations and ghc::filesystem
 This page tries to collect test cases from the unit tests that currently fail when run against an existing C++17 std::filesystem implementation of more current enough compilers.
 
-**Node:** The test code is based on [Catch2](https://github.com/catchorg/Catch2) macros. All tests pass on `ghc::filesystem` and are from its test suite.
+**Node:** The test code is based on [Catch2](https://github.com/catchorg/Catch2) macros. 
+
+All tests pass on `ghc::filesystem` because they are from its test suite. I have by no means the authority nor knowledge
+of all mails, forums, chats and other channels outside of the standard that have lead the developers to their implementation, and I might have missed an LWG that is relevant here, so I'm not saying mine is the way to do things, and I already changed some behaviour to follow other
+implementations, as I'm interested in a common sense of what should happen. But some results are still irritating for me, so I keep my implementation the way it is, until I have better arguments otherwise.
+
+I would like to thank *Jonathan Wakely* at GCCs Bugzilla, as he pointed me into the right directions a few times, was helpful and quick in fixing actual issues I found and reported and *Nico Josuttis* for his [WG21 P1164R0](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p1164r0.pdf) to clear up the `create_directory`/`create_directories` issue!
 
 ## 30.10.8.4.6 `path` native format observers [fs.path.native.obs]
 
