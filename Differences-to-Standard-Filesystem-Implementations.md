@@ -132,6 +132,6 @@ with message:
   This test expects LWG #2937 result conformance.
 ```
 
-**GCC 8:** With [LWG #2937](http://www.open-std.org/jtc1/sc22/wg21/docs/lwg-defects.html#2937) was specified,
+**GCC 8.x, GCC 9.2:** With [LWG #2937](http://www.open-std.org/jtc1/sc22/wg21/docs/lwg-defects.html#2937) was specified,
 that it is an error if either of the given path objects doesn't resolve to an existing file and `ghc::filesystem`
 follows this rule (but there is a define at the top, where this can be disabled). Clang 7 follows 2937
