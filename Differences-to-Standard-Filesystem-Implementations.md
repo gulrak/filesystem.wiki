@@ -1,7 +1,9 @@
 # Differences Between Actual std::filesystem Implementations and ghc::filesystem
 This page tries to collect test cases from the unit tests that currently fail when run against an existing C++17 std::filesystem implementation of more current enough compilers.
 
-## 30.10.8.4.6 path native format observers [fs.path.native.obs]
+**Node:** The test code is based on [Catch2](https://github.com/catchorg/Catch2) macros. All tests pass on `ghc::filesystem` and are from its test suite.
+
+## 30.10.8.4.6 `path` native format observers [fs.path.native.obs]
 
 ```cpp
   CHECK( fs::u8path("\xc3\xa4/\xe2\x82\xac\xf0\x9d\x84\x9e").u16string() == std::u16string(u"\u00E4/\u20AC\U0001D11E") )
@@ -10,7 +12,7 @@ due to unexpected exception with messages:
 ```
 **GCC 8.1, 8.2, 8.3:** I had observed this with GCC 8.1/8.2 on Ubuntu 18.04 and macOS, and GCC 8.3.0 on Wandbox. The compiler doesn't recognize the valid Unicode codepoint U+1D11E. (see [GCC issue 90281](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=90281))
 
-## 30.10.8.6.1 path inserter and extractor [fs.path.io]
+## 30.10.8.6.1 `path` inserter and extractor [fs.path.io]
 
 For an `std::ostringstream` filled by:
 
@@ -34,7 +36,41 @@ with expansion:
 
 **MSVC++ 14.16:** The standard describes the effect of the path inserter as: *"Equivalent to: os << quoted(p.string<charT, traits>());"* and `fs::path::string` is one of the native format observers that MSVC returns a backslashed path for. Still the stream inserter outputs the generic format (that Windows API will accept) and this seems inconsistent.
 
-## 30.10.15.2 canonical [fs.op.canonical]
+## 30.10.12.2 `directory_entry` modifiers [fs.dir.entry.mods]
+
+```cpp
+    std::error_code ec;
+    generateFile("foo");
+    fs::directory_entry none;
+    CHECK_THROWS_AS(none.refresh(), fs::filesystem_error);
+    ec.clear();
+    CHECK_NOTHROW(none.refresh(ec));
+    CHECK(ec);
+    CHECK_THROWS_AS(de.assign(""), fs::filesystem_error);
+    ec.clear();
+    CHECK_NOTHROW(de.assign("", ec));
+    CHECK(ec);
+    CHECK_THROWS_AS(de.replace_filename("bar"), fs::filesystem_error);
+    CHECK_NOTHROW(de.replace_filename("foo"));
+    ec.clear();
+    CHECK_NOTHROW(de.replace_filename("bar", ec));
+    CHECK(ec);
+```
+
+**GCC 9.2.0:** Using `refresh` or `assign` on empty `fs::path` instances leads to no exception but `ec` set, when using the `error_code` variants. Also GCC doesn't throw an exception on `replace_filename` with a non-existent name, while reporting an error in the `error_code` variant. That seems inconsistent and `ghc::filesystem` sees this as an error in all variants.
+ 
+## 30.10.15.1 `absolute` [fs.op.absolute]
+
+```cpp
+    std::error_code ec;
+    CHECK(fs::absolute("") == fs::current_path() / "");
+    CHECK(fs::absolute("", ec) == fs::current_path() / "");
+    CHECK(!ec);
+```
+
+**GCC 9.2.0:** On Linux/macOS GCC throws an exception with `filesystem error: cannot make absolute path: Invalid argument []` or sets the `error_code` in this case, besides the standard note: *"Implementations are strongly encouraged to not query secondary storage, and not consider !exists(p) an error."* and the example implementation from the standard: *"For POSIX-based operating systems, absolute(p) is simply current_path()/p."*. 
+
+## 30.10.15.2 `canonical` [fs.op.canonical]
 
 ```cpp
   CHECK_THROWS_AS( fs::canonical(""), fs::filesystem_error )
