@@ -1,6 +1,8 @@
 # Differences Between Actual std::filesystem Implementations and ghc::filesystem
 This page tries to collect test cases from the unit tests that currently fail when run against an existing C++17 std::filesystem implementation of more current enough compilers.
 
+_[Update: I wrote a [more detailed blog post](https://gulrak.net/posts/2019-std-filesystem-corner-cases/) about the differences between various `std::filesystem` implementations (and as that differences to ghc::filesystem too).]_
+
 **Node:** The test code is based on [Catch2](https://github.com/catchorg/Catch2) macros. 
 
 All tests pass on `ghc::filesystem` because they are from its test suite. I have by no means the authority nor knowledge
